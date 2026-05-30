@@ -1,0 +1,103 @@
+{
+    "users": {
+        "normalUsers": [
+            {
+                "name": "john doe",
+                "email": "john@testing.com",
+                "password": "123456",
+                "role": "user"
+            },
+            {
+                "name": "lisa smith",
+                "email": "lisa@testing.com",
+                "password": "123456",
+                "role": "user"
+            }
+        ],
+        "restaurant owners": [
+            {
+                "name": "michael brown",
+                "email": "michael@pizza.com",
+                "password": "123456",
+                "role": "restaurant"
+            },
+            {
+                "name": "sarah johnson",
+                "email": "sarah@burger.com",
+                "password": "123456",
+                "role": "restaurant"
+            }
+        ],
+        "admin": {
+            "name": "Super Admin",
+            "email": "admin@test.com",
+            "password": "123456",
+            "role": "admin"
+        },
+        "restaurants": [
+            {
+                "name": "Pizza Palace",
+                "city": "Bangalore",
+                "address": "MG Road",
+                "image": "pizza_palace.jpg"
+            },
+            {
+                "name": "Burger Hub",
+                "city": "Bangalore",
+                "address": "Indiranagar",
+                "image": "burger_hub.jpg"
+            }
+        ],
+        "menuItems": [
+            {
+                "Pizza Palace": [
+                    {
+                        "name": "Veg Margherita",
+                        "description": "Classic margherita pizza with fresh tomatoes and basil",
+                        "price": 299,
+                        "category": "Pizza",
+                        "isVeg": true
+                    },
+                    {
+                        "name": "chicken pepperoni",
+                        "description": "Pepperoni pizza with spicy chicken toppings",
+                        "price": 399,
+                        "category": "Pizza",
+                        "isVeg": false
+                    }
+                ],
+                "Burger Hub": [
+                    {
+                        "name": "Classic Veggie Burger",
+                        "description": "Grilled veggie patty with lettuce, tomato, and cheese",
+                        "price": 199,
+                        "category": "Burger",
+                        "isVeg": true
+                    },
+                    {
+                        "name": "Spicy Chicken Burger",
+                        "description": "Crispy chicken patty with spicy mayo and pickles",
+                        "price": 249,
+                        "category": "Burger",
+                        "isVeg": false
+                    }
+                ]
+            }
+        ],
+        "CartTesting": {
+            "addVegMargherita": {
+                "menuItemId": "REPLACE_WITH_MENU_ID",
+                "quantity": 2
+            },
+            "addSpicyChickenBurger": {
+                "menuItemId": "REPLACE_WITH_MENU_ID",
+                "quantity": 1
+            }
+        },
+        "OrderTesting": {
+            "placeOrder": {
+                "deliveryAddress": "123 Main Street, Bangalore"
+            }
+        }
+    }
+}
