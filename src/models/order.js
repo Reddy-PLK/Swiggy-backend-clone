@@ -6,12 +6,16 @@ const orderSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,
-            unique: true,
         },
         restaurant: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Restaurant",
             required: true,
+        },
+        deliveryPartner: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "DeliveryPartner",
+            default: null
         },
         items: [
             {
@@ -31,6 +35,10 @@ const orderSchema = new mongoose.Schema(
             type: Number,
             default: 0
         },
+        deliveryFee: {
+            type: Number,
+            default: 0
+        },
         paymentStatus: {
             type: String,
             enum: ["pending", "paid", "failed"],
@@ -45,6 +53,14 @@ const orderSchema = new mongoose.Schema(
             type: String,
             required: true,
         },
+        isSuspicious: {
+            type: Boolean,
+            default: false
+        },
+        riskScore: {
+            type: Number,
+            default: 0
+        }
     },
     { timestamps: true }
 );

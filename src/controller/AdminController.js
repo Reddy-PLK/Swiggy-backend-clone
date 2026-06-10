@@ -2,6 +2,8 @@ const user = require('../models/user');
 const User = require('../models/user');
 const Order = require('../models/order');
 const Restaurant = require('../models/restaurant');
+const FraudLog = require('../models/fraudlog');
+const SurgeSetting = require('../models/surgeSetting');
 
 exports.getAllUsers = async (req, res) => {
     try {
@@ -109,7 +111,7 @@ exports.getPlatformStatistics = async (req, res) => {
                 totalUsers,
                 totalRestaurants,
                 totalOrders,
-                totalRevenue: totalRevenue > 0 ?   totalRevenue[0].totalRevenue : 0
+                totalRevenue: totalRevenue > 0 ? totalRevenue[0].totalRevenue : 0
             }
         });
     } catch (error) {
@@ -120,3 +122,137 @@ exports.getPlatformStatistics = async (req, res) => {
         });
     }
 };
+
+exports.getFraudOrders = async (req, res) => {
+    try {
+        const fraudOrders = await FraudLog.find()
+            .populate("user", "name email")
+            .populate("order");
+        res.status(200).json({
+            success: true,
+            count: fraudOrders.length,
+            data: fraudOrders
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Error fetching fraud orders",
+            error: error.message
+        });
+    }
+};
+
+exports.approveFraudOrder = async (req, res) => {
+    try {
+        const fraudLog = await FraudLog.findById(req.params.id);
+        if (!fraudLog) {
+            return res.status(404).json({
+                success: false,
+                message: "Fraud Log not found"
+            });
+        }
+        fraudLog.status = "approved";
+        await fraudLog.save();
+        res.status(200).json({
+            success: true,
+            message: "Fraud order approved successfully",
+            data: fraudLog
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Error approving fraud order",
+            error: error.message
+        });
+    }
+};
+
+exports.rejectFraudOrder = async (req, res) => {
+    try {
+        const fraudLog = await FraudLog.findById(req.params.id);
+        if (!fraudLog) {
+            return res.status(404).json({
+                success: false,
+                message: "Fraud Log not found"
+            });
+        }
+        fraudLog.status = "rejected";
+        await fraudLog.save();
+        res.status(200).json({
+            success: true,
+            message: "Fraud order rejected successfully",
+            data: fraudLog
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Error rejecting fraud order",
+            error: error.message
+        });
+    }
+};
+
+exports.getSurgeSettings = async (req, res) => {
+    try {
+
+        let settings = await SurgeSetting.findOne();
+
+        if (!settings) {
+            settings = await SurgeSetting.create({});
+        }
+
+        res.status(200).json({
+            success: true,
+            data: settings
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            success: false,
+            message: "Error fetching surge settings",
+            error: error.message
+        });
+
+    }
+};
+
+exports.updateSurgeSettings = async (req, res) => {
+    try {
+
+        let settings = await SurgeSetting.findOne();
+
+        if (!settings) {
+            settings = await SurgeSetting.create({});
+        }
+
+        settings.baseDeliveryFee =
+            req.body.baseDeliveryFee ?? settings.baseDeliveryFee;
+
+        settings.surgeMultiplier =
+            req.body.surgeMultiplier ?? settings.surgeMultiplier;
+
+        settings.peakStartHour =
+            req.body.peakStartHour ?? settings.peakStartHour;
+
+        settings.peakEndHour =
+            req.body.peakEndHour ?? settings.peakEndHour;
+
+        await settings.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Surge settings updated successfully",
+            data: settings
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            success: false,
+            message: "Error updating surge settings",
+            error: error.message
+        });
+
+    }
+};  

@@ -33,11 +33,11 @@ exports.getMyRestaurant = async (req, res) => {
 
 exports.updateRestaurant = async (req, res) => {
     try {
-        const restaurant = await restaurant.findOne({ owner: req.user._id });
-        if (!restaurant) {
+        const existingrestaurant = await restaurant.findOne({ owner: req.user._id });
+        if (!existingrestaurant) {
             return res.status(404).json({ success: false, message: "restaurant not found" });
         }
-        if (restaurant.owner.toString() !== req.user._id.toString()) {
+        if (existingrestaurant.owner.toString() !== req.user._id.toString()) {
             return res.status(403).json({ success: false, message: "not authorized to update this restaurant" });
         }
         const updatedRestaurant = await restaurant.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -61,5 +61,70 @@ exports.getAllRestaurants = async (req, res) => {
     }
 };
 
+exports.searchRestaurants = async (req, res) => {
+    try {
+        const {
+            cuisine,
+            rating,
+            maxDeliveryTime,
+            isVeg,
+            keyword
+        } = req.query;
+        let matchStage = { isApproved: true };
+        if (cuisine) {
+            matchStage.cuisine = cuisine;
+        }
+        if (rating) {
+            matchStage.rating = { $gte: Number(rating) };
+        }
+        if (maxDeliveryTime) {
+            matchStage.deliveryTime = { $lte: Number(maxDeliveryTime) };
+        }
+        if (isVeg !== undefined) {
+            matchStage.isVeg = isVeg === 'true';
+        }
+        if (keyword) {
+            matchStage.$text = { $search: keyword };
+        }
+        const pipeline = [{ $match: matchStage }];
+        if (keyword) {
+            pipeline.push({ $match: { name: { $regex: keyword, $options: 'i' } } });
+        }
 
+        pipeline.push({
+            $sort: {
+                rating: -1,
+                popularity: -1
+            }
+        });
 
+        const restaurants = await restaurant.aggregate(pipeline);
+
+        res.status(200).json({
+            success: true,
+            count: restaurants.length,
+            data: restaurants
+        });
+
+    } catch (error) {
+        res.status(500).json({ success: false, message: "error searching restaurants", error: error.message });
+    }
+};
+
+exports.getRecommendations = async (req, res) => {
+    try {
+        const userId = req.params.userId;
+        const Order = require("../models/order");
+        const previousOrders = await Order.find({ user: userId }).populate("restaurant");
+        if (previousOrders.length === 0) {
+            const restaurants = await restaurant.find({ isApproved: true }).sort({ rating: -1, popularity: -1 }).limit(5);
+            return res.status(200).json({ success: true, message: "No previous orders found", data: restaurants });
+        }
+        const cuisines = previousOrders.map(order => order.restaurant.cuisine);
+        const recommendations = await restaurant.find({ cuisine: { $in: cuisines }, isApproved: true }).sort({ rating: -1, popularity: -1 }).limit(10);
+        res.status(200).json({ success: true, count: recommendations.length, data: recommendations });
+
+    } catch (error) {
+        res.status(500).json({ success: false, message: "error fetching recommendations", error: error.message });
+    }
+};
